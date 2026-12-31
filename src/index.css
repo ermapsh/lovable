@@ -1551,8 +1551,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eceae3;
-  background-image: radial-gradient(rgba(28, 28, 28, 0.08) 1px, transparent 1px);
+  background: var(--bg-subtle);
+  background-image: radial-gradient(var(--ink-08) 1px, transparent 1px);
   background-size: 18px 18px;
   overflow: hidden;
   position: relative;

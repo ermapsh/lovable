@@ -893,7 +893,9 @@ export const BackendWorkspace: React.FC<{
                       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--ink-40)]">
                         <Globe size={26} />
                       </div>
-                      <h3 className="text-[15px] font-semibold">No preview deployed yet</h3>
+                      <h3 className="text-[15px] font-semibold text-[var(--ink)]">
+                        No preview deployed yet
+                      </h3>
                       <p className="mt-1 max-w-xs text-[12.5px] text-[var(--ink-55)]">
                         Run Preview to build and serve this project from your distributed workspace service.
                       </p>
