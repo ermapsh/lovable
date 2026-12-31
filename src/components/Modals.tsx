@@ -87,7 +87,7 @@ export const AuthModal: React.FC = () => {
 
 /* -------------------- Global Settings / AI Provider Modal -------------------- */
 export const SettingsModal: React.FC = () => {
-  const { settingsOpen, setSettingsOpen, settings, updateSettings, toast } = useApp()
+  const { settingsOpen, setSettingsOpen, settings, updateSettings } = useApp()
   const [provider, setProvider] = useState(settings.apiProvider)
   const [apiKey, setApiKey] = useState(settings.apiKey)
   const [model, setModel] = useState(settings.model)
@@ -265,7 +265,6 @@ export const ExportModal: React.FC<{
   onOpenChange: (open: boolean) => void
   project: Project
 }> = ({ open, onOpenChange, project }) => {
-  const { toast } = useApp()
   const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lovable-app'
 
   return (
