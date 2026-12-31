@@ -22,12 +22,12 @@ import {
   SquarePen,
   X,
 } from 'lucide-react'
-import { useApp } from '../context/AppContext'
-import { api, ApiError, buildGradientStyle } from '../lib/api'
-import type { ProjectSummaryResponse } from '../lib/types'
-import { ROUTES } from './routes'
-import { LovableHeart } from '../components/Icons'
-import { ProjectCard } from '../components/ProjectCard'
+import { useApp } from '../../context/AppContext'
+import { api, ApiError, buildGradientStyle } from '../../lib/api'
+import type { ProjectSummaryResponse } from '../../lib/types'
+import { ROUTES } from '../../routes'
+import { LovableHeart } from '../Icons'
+import { ProjectCard } from '../ProjectCard'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,8 +35,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../components/ui/dropdown-menu'
-import { cn } from '../lib/utils'
+} from '../ui/dropdown-menu'
+import { cn } from '../../lib/utils'
+import { toast } from 'sonner'
 
 type SheetTab = 'my-projects' | 'recent' | 'templates'
 
@@ -63,7 +64,7 @@ const SNOWFLAKES: Array<{ top: string; left: string; size: number; opacity: numb
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate()
-  const { isAuth, authUser, settings, templates, remixTemplate, logout, setSettingsOpen, showToast } =
+  const { isAuth, authUser, settings, templates, remixTemplate, logout, setSettingsOpen } =
     useApp()
 
   const [prompt, setPrompt] = useState('')
@@ -125,8 +126,8 @@ export const HomePage: React.FC = () => {
     const base =
       effectiveSheetTab === 'recent'
         ? [...visibleProjects].sort(
-            (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          )
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
         : visibleProjects
     if (!q) return base
     return base.filter((p) => p.name.toLowerCase().includes(q))
@@ -166,7 +167,7 @@ export const HomePage: React.FC = () => {
         state: { initialPrompt: text },
       })
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not create project via API gateway')
+      toast(err instanceof Error ? err.message : 'Could not create project via API gateway')
     } finally {
       setSubmitting(false)
     }
@@ -237,7 +238,7 @@ export const HomePage: React.FC = () => {
               destructive
               onSelect={() => {
                 logout()
-                showToast('Signed out')
+                toast('Signed out')
                 navigate(ROUTES.LOGIN)
               }}
             >
@@ -296,7 +297,7 @@ export const HomePage: React.FC = () => {
           className="ld-nav-item"
           onClick={() => {
             setMobileMenuOpen(false)
-            showToast('Automations coming soon')
+            toast('Automations coming soon')
           }}
         >
           <Clock size={14} />
@@ -348,7 +349,7 @@ export const HomePage: React.FC = () => {
           type="button"
           onClick={() => {
             navigator.clipboard?.writeText(window.location.origin)
-            showToast('Invite link copied to clipboard')
+            toast('Invite link copied to clipboard')
           }}
           className="ld-share-card"
         >
@@ -571,7 +572,7 @@ export const HomePage: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => showToast('Voice prompt coming soon')}
+                  onClick={() => toast('Voice prompt coming soon')}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ld-text-muted)] transition hover:bg-[var(--ld-surface-hover)] hover:text-[var(--ld-text)]"
                   aria-label="Voice input"
                 >

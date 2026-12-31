@@ -23,10 +23,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog'
+import { toast } from 'sonner'
 
 /* -------------------- Global Auth Modal (Demo UI) -------------------- */
 export const AuthModal: React.FC = () => {
-  const { authOpen, setAuthOpen, settings, updateSettings, showToast } = useApp()
+  const { authOpen, setAuthOpen, settings, updateSettings } = useApp()
   const [name, setName] = useState(settings.displayName || 'Alex Rivera')
   const [email, setEmail] = useState('alex@example.com')
 
@@ -34,7 +35,7 @@ export const AuthModal: React.FC = () => {
     e.preventDefault()
     updateSettings({ signedIn: true, displayName: name.trim() || 'Builder' })
     setAuthOpen(false)
-    showToast(`Signed in as ${name.trim() || 'Builder'} (local demo)`)
+    toast(`Signed in as ${name.trim() || 'Builder'} (local demo)`)
   }
 
   return (
@@ -86,7 +87,7 @@ export const AuthModal: React.FC = () => {
 
 /* -------------------- Global Settings / AI Provider Modal -------------------- */
 export const SettingsModal: React.FC = () => {
-  const { settingsOpen, setSettingsOpen, settings, updateSettings, showToast } = useApp()
+  const { settingsOpen, setSettingsOpen, settings, updateSettings, toast } = useApp()
   const [provider, setProvider] = useState(settings.apiProvider)
   const [apiKey, setApiKey] = useState(settings.apiKey)
   const [model, setModel] = useState(settings.model)
@@ -95,7 +96,7 @@ export const SettingsModal: React.FC = () => {
     e.preventDefault()
     updateSettings({ apiProvider: provider, apiKey: apiKey.trim(), model: model.trim() || 'gpt-4o-mini' })
     setSettingsOpen(false)
-    showToast('Workspace settings saved')
+    toast('Workspace settings saved')
   }
 
   return (
@@ -183,7 +184,6 @@ export const PublishModal: React.FC<{
   project: Project
   onPublished: (url: string) => void
 }> = ({ open, onOpenChange, project, onPublished }) => {
-  const { showToast } = useApp()
   const [publishing, setPublishing] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -195,21 +195,21 @@ export const PublishModal: React.FC<{
     window.setTimeout(() => {
       setPublishing(false)
       onPublished(url)
-      showToast('Simulated preview deployment ready!')
+      toast('Simulated preview deployment ready!')
     }, 900)
   }
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(url)
     setCopied(true)
-    showToast('Copied preview URL')
+    toast('Copied preview URL')
     window.setTimeout(() => setCopied(false), 1600)
   }
 
   const handleDownload = () => {
     const bundle = compileProjectToHtml(project.files, { forExport: true })
     downloadTextFile(`${slug}.html`, bundle, 'text/html;charset=utf-8')
-    showToast(`Downloaded ${slug}.html`)
+    toast(`Downloaded ${slug}.html`)
   }
 
   return (
@@ -265,7 +265,7 @@ export const ExportModal: React.FC<{
   onOpenChange: (open: boolean) => void
   project: Project
 }> = ({ open, onOpenChange, project }) => {
-  const { showToast } = useApp()
+  const { toast } = useApp()
   const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lovable-app'
 
   return (
@@ -287,7 +287,7 @@ export const ExportModal: React.FC<{
               onClick={() => {
                 const html = compileProjectToHtml(project.files, { forExport: true })
                 downloadTextFile(`${slug}.html`, html, 'text/html;charset=utf-8')
-                showToast(`Exported ${slug}.html`)
+                toast(`Exported ${slug}.html`)
               }}
             >
               <DownloadIcon size={15} />
@@ -298,7 +298,7 @@ export const ExportModal: React.FC<{
               className="justify-start h-11"
               onClick={() => {
                 downloadTextFile(`${slug}-project.json`, JSON.stringify(project, null, 2), 'application/json')
-                showToast(`Exported ${slug}-project.json`)
+                toast(`Exported ${slug}-project.json`)
               }}
             >
               <DownloadIcon size={15} />

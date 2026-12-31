@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Navbar } from '../../components/Navbar'
-import { ProjectCard } from '../../components/ProjectCard'
+import { Navbar } from '../Navbar'
+import { ProjectCard } from '../ProjectCard'
 import { useApp } from '../../context/AppContext'
-import { ROUTES } from '../routes'
+import { ROUTES } from '../../routes'
 import type { ProjectCategory } from '../../types'
-import { SearchIcon } from '../../components/Icons'
+import { SearchIcon } from '../Icons'
 import { cn } from '../../lib/utils'
 
 const CATEGORIES: ProjectCategory[] = [

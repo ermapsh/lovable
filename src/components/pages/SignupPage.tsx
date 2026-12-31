@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Loader2, Lock, Mail } from 'lucide-react'
+import { Loader2, Lock, Mail, User } from 'lucide-react'
 import { api } from '../../lib/api'
 import { useApp } from '../../context/AppContext'
-import { ROUTES } from '../routes'
-import type { AuthLocationState } from '../../components/RouteGuards'
-import { LovableHeart } from '../../components/Icons'
-import { Button } from '../../components/ui/button'
+import { ROUTES } from '../../routes'
+import type { AuthLocationState } from '../RouteGuards'
+import { LovableHeart } from '../Icons'
+import { Button } from '../ui/button'
+import { toast } from 'sonner'
 
 function projectNameFromPrompt(prompt: string): string {
   const cleaned = prompt.replace(/[^\w\s-]/g, '').trim()
@@ -15,15 +16,15 @@ function projectNameFromPrompt(prompt: string): string {
   return words.length > 42 ? `${words.slice(0, 42)}…` : words
 }
 
-export const LoginPage: React.FC = () => {
+export const SignupPage: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { loginSuccess, showToast } = useApp()
+  const { loginSuccess } = useApp()
 
   const state = (location.state as AuthLocationState | null) ?? null
   const pendingPrompt = state?.pendingPrompt
-  const from = state?.from
 
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -33,16 +34,20 @@ export const LoginPage: React.FC = () => {
     e.preventDefault()
     setError(null)
 
-    if (!email.trim() || !password) {
-      setError('Please enter both your email and password.')
+    if (!name.trim() || !email.trim() || !password) {
+      setError('Please fill in all fields.')
       return
     }
 
     setIsLoading(true)
     try {
-      const response = await api.login({ username: email.trim(), password })
+      const response = await api.signup({
+        name: name.trim(),
+        username: email.trim(),
+        password,
+      })
       loginSuccess(response.token, response.user)
-      showToast('Welcome back!')
+      toast('Account created successfully!')
 
       if (pendingPrompt) {
         try {
@@ -53,15 +58,13 @@ export const LoginPage: React.FC = () => {
           })
           return
         } catch {
-          // Fall through to projects dashboard if project creation fails
+          // Fall through to projects dashboard
         }
       }
 
-      const target =
-        from && from !== ROUTES.LOGIN && from !== ROUTES.SIGNUP ? from : ROUTES.PROJECTS
-      navigate(target, { replace: true })
+      navigate(ROUTES.PROJECTS, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid credentials. Please try again.')
+      setError(err instanceof Error ? err.message : 'Could not create account. Please try again.')
     } finally {
       setIsLoading(false)
     }
@@ -86,21 +89,12 @@ export const LoginPage: React.FC = () => {
       <div className="relative z-10 w-full max-w-[420px] rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)]/95 p-8 shadow-[var(--shadow-lg)] backdrop-blur-md">
         <div className="mb-6 text-center">
           <h1 className="font-[var(--font-display)] text-[26px] font-bold tracking-[-0.03em] text-[var(--ink)]">
-            Welcome back
+            Create an account
           </h1>
           <p className="mt-1.5 text-[13.5px] text-[var(--ink-55)]">
-            {pendingPrompt
-              ? 'Sign in to start building your prompt.'
-              : 'Sign in to continue to your workspace.'}
+            Start building your next big idea with Lovable.
           </p>
         </div>
-
-        {pendingPrompt && (
-          <div className="mb-5 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-[12.5px] text-[var(--ink-70)]">
-            <span className="font-semibold text-[var(--ink)]">Queued prompt: </span>
-            <span className="line-clamp-2">{pendingPrompt}</span>
-          </div>
-        )}
 
         {error && (
           <div
@@ -113,14 +107,34 @@ export const LoginPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="field">
-            <label htmlFor="login-email">Email</label>
+            <label htmlFor="signup-name">Full name</label>
+            <div className="relative">
+              <User
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-40)]"
+              />
+              <input
+                id="signup-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Alex Rivera"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={isLoading}
+                className="field-input has-icon w-full"
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="signup-email">Email</label>
             <div className="relative">
               <Mail
                 size={15}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-40)]"
               />
               <input
-                id="login-email"
+                id="signup-email"
                 type="email"
                 autoComplete="email"
                 placeholder="you@example.com"
@@ -133,16 +147,16 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div className="field">
-            <label htmlFor="login-password">Password</label>
+            <label htmlFor="signup-password">Password</label>
             <div className="relative">
               <Lock
                 size={15}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-40)]"
               />
               <input
-                id="login-password"
+                id="signup-password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -162,22 +176,22 @@ export const LoginPage: React.FC = () => {
             {isLoading ? (
               <>
                 <Loader2 size={15} className="animate-spin" />
-                Signing in…
+                Creating account…
               </>
             ) : (
-              'Sign in'
+              'Create account'
             )}
           </Button>
         </form>
 
         <p className="mt-6 text-center text-[13px] text-[var(--ink-55)]">
-          Don&apos;t have an account?{' '}
+          Already have an account?{' '}
           <Link
-            to={ROUTES.SIGNUP}
+            to={ROUTES.LOGIN}
             state={state}
             className="font-semibold text-[var(--ink)] underline-offset-2 hover:underline"
           >
-            Sign up
+            Sign in
           </Link>
         </p>
       </div>

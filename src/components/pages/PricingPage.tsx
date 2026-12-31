@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Navbar } from '../../components/Navbar'
-import { CheckIcon } from '../../components/Icons'
-import { Button } from '../../components/ui/button'
+import { Navbar } from '../Navbar'
+import { CheckIcon } from '../Icons'
+import { Button } from '../ui/button'
 import { cn } from '../../lib/utils'
 
 const PLANS = [

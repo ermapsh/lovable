@@ -11,6 +11,7 @@ import {
 } from '../lib/api'
 import { COMMUNITY_TEMPLATES } from '../data/templates'
 import { createProjectFromPrompt } from '../data/generator'
+import { toast } from 'sonner'
 
 const PROJECTS_STORAGE_KEY = 'lovable_clone_projects_v1'
 const SETTINGS_STORAGE_KEY = 'lovable_clone_settings_v1'
@@ -36,7 +37,6 @@ interface AppContextValue {
   setSettingsOpen: (open: boolean) => void
   loginSuccess: (token: string, user?: ApiUser) => void
   logout: () => void
-  showToast: (msg: string) => void
   getProjectById: (id: string) => Project | undefined
   createProject: (prompt: string, visibility?: 'public' | 'private') => Project
   remixTemplate: (template: Project) => Project
@@ -150,9 +150,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [settings])
 
-  const showToast = useCallback((msg: string) => {
-    setToastMessage(msg)
-  }, [])
 
   useEffect(() => {
     if (!toastMessage) return
@@ -205,10 +202,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         snapshots: [{ id: snapId, label: `Remixed from ${template.name}`, timestamp: now, files: clonedFiles }],
       }
       setProjects((prev) => [remixed, ...prev])
-      showToast(`Remixed "${template.name}" into your projects`)
+      toast(`Remixed "${template.name}" into your projects`)
       return remixed
     },
-    [settings.displayName, showToast]
+    [settings.displayName, toast]
   )
 
   const updateProject = useCallback((id: string, updater: (p: Project) => Project) => {
@@ -236,9 +233,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const trimmed = name.trim()
       if (!trimmed) return
       updateProject(id, (p) => ({ ...p, name: trimmed, updatedAt: Date.now() }))
-      showToast(`Renamed to "${trimmed}"`)
+      toast(`Renamed to "${trimmed}"`)
     },
-    [updateProject, showToast]
+    [updateProject, toast]
   )
 
   const duplicateProject = useCallback(
@@ -258,18 +255,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         snapshots: src.snapshots.map((s) => ({ ...s, files: s.files.map((f) => ({ ...f })) })),
       }
       setProjects((prev) => [copy, ...prev])
-      showToast(`Duplicated "${src.name}"`)
+      toast(`Duplicated "${src.name}"`)
       return copy
     },
-    [getProjectById, showToast]
+    [getProjectById]
   )
 
   const deleteProject = useCallback(
     (id: string) => {
       setProjects((prev) => prev.filter((p) => p.id !== id))
-      showToast('Project deleted')
+      toast('Project deleted')
     },
-    [showToast]
+    []
   )
 
   const restoreSnapshot = useCallback(
@@ -283,9 +280,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           files: snap.files.map((f) => ({ ...f })),
         }
       })
-      showToast('Restored project snapshot')
+      toast('Restored project snapshot')
     },
-    [updateProject, showToast]
+    [updateProject, toast]
   )
 
   const updateFile = useCallback(
@@ -319,9 +316,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           files: [...p.files, { path: clean, language, content: starter }],
         }
       })
-      showToast(`Created ${clean}`)
+      toast(`Created ${clean}`)
     },
-    [updateProject, showToast]
+    [updateProject]
   )
 
   const deleteFile = useCallback(
@@ -331,9 +328,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updatedAt: Date.now(),
         files: p.files.filter((f) => f.path !== path),
       }))
-      showToast(`Removed ${path}`)
+      toast(`Removed ${path}`)
     },
-    [updateProject, showToast]
+    [updateProject, toast]
   )
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
@@ -354,7 +351,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSettingsOpen,
       loginSuccess,
       logout,
-      showToast,
       getProjectById,
       createProject,
       remixTemplate,
@@ -378,7 +374,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       settingsOpen,
       loginSuccess,
       logout,
-      showToast,
+      toast,
       getProjectById,
       createProject,
       remixTemplate,

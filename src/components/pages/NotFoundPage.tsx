@@ -1,10 +1,10 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, FolderKanban } from 'lucide-react'
-import { Navbar } from '../components/Navbar'
-import { LovableHeart } from '../components/Icons'
-import { Button } from '../components/ui/button'
-import { ROUTES } from './routes'
+import { Navbar } from '../Navbar'
+import { LovableHeart } from '../Icons'
+import { Button } from '../ui/button'
+import { ROUTES } from '../../routes'
 
 export const NotFoundPage: React.FC = () => {
   const location = useLocation()

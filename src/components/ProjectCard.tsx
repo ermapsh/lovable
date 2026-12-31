@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Project } from '../types'
-import { ROUTES } from '../app/routes'
+import { ROUTES } from '../routes'
 import { compileProjectToHtml } from '../utils/previewCompiler'
 import { EyeIcon, RemixIcon, TrashIcon } from './Icons'
 import { Button } from './ui/button'

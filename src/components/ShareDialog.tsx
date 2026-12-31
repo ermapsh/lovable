@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog'
+import { toast } from 'sonner'
 
 interface ShareDialogProps {
   projectId: string
@@ -26,7 +27,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
   onOpenChange,
   canManage = true,
 }) => {
-  const { showToast, authUser } = useApp()
+  const { authUser } = useApp()
   const [members, setMembers] = useState<ProjectMember[]>([])
   const [loading, setLoading] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
@@ -79,7 +80,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
     setError(null)
     try {
       await api.inviteMember(projectId, username, inviteRole)
-      showToast(`Invited ${username}`)
+      toast(`Invited ${username}`)
       setInviteEmail('')
       await loadMembers()
     } catch (err) {
@@ -93,7 +94,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
     try {
       await api.updateMemberRole(projectId, userId, role)
       setMembers((prev) => prev.map((m) => (m.userId === userId ? { ...m, role } : m)))
-      showToast('Member role updated')
+      toast('Member role updated')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update role')
     }
@@ -103,7 +104,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
     try {
       await api.removeMember(projectId, userId)
       setMembers((prev) => prev.filter((m) => m.userId !== userId))
-      showToast('Member removed')
+      toast('Member removed')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to remove member')
     }

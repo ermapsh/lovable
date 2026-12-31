@@ -660,13 +660,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; back
 ];
 let bag = 0;
 const toast = document.getElementById('toast');
-function showToast(msg) {
+function toast(msg) {
   toast.textContent = msg; toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 1800);
 }
 window.addBag = (name) => {
   bag++; document.getElementById('cartCount').textContent = bag;
-  showToast('Added ' + name + ' to bag');
+  toast('Added ' + name + ' to bag');
 };
 document.getElementById('products').innerHTML = items.map((p) =>
   '<div class="card"><div class="bag" style="background:' + p.color + '">' + p.name.split(' ')[0].toUpperCase() + '</div>' +

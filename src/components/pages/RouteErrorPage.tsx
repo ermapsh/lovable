@@ -1,9 +1,9 @@
 import React from 'react'
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
-import { LovableHeart } from '../components/Icons'
-import { Button } from '../components/ui/button'
-import { ROUTES } from './routes'
+import { LovableHeart } from '../Icons'
+import { Button } from '../ui/button'
+import { ROUTES } from '../../routes'
 
 export const RouteErrorPage: React.FC = () => {
   const error = useRouteError()

@@ -9,13 +9,13 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react'
-import { Navbar } from '../../components/Navbar'
+import { Navbar } from '../Navbar'
 import { useApp } from '../../context/AppContext'
 import { api, ApiError, buildGradientStyle } from '../../lib/api'
 import type { ProjectSummaryResponse } from '../../lib/types'
-import { ROUTES } from '../routes'
-import { PlusIcon, SearchIcon } from '../../components/Icons'
-import { Button } from '../../components/ui/button'
+import { ROUTES } from '../../routes'
+import { PlusIcon, SearchIcon } from '../Icons'
+import { Button } from '../ui/button'
 import {
   Dialog,
   DialogBody,
@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu'
 import { cn } from '../../lib/utils'
+import { toast } from 'sonner'
 
 function roleBadgeClass(role?: ProjectSummaryResponse['role']) {
   if (role === 'OWNER') return 'border-indigo-200 bg-indigo-50 text-indigo-700'
@@ -41,7 +42,7 @@ function roleBadgeClass(role?: ProjectSummaryResponse['role']) {
 
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate()
-  const { logout, showToast } = useApp()
+  const { logout } = useApp()
 
   const [projects, setProjects] = useState<ProjectSummaryResponse[]>([])
   const [loading, setLoading] = useState(true)
@@ -67,7 +68,7 @@ export const ProjectsPage: React.FC = () => {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         logout()
-        showToast('Session expired — please sign in again')
+        toast('Session expired — please sign in again')
         navigate(ROUTES.LOGIN, { replace: true })
         return
       }
@@ -75,7 +76,7 @@ export const ProjectsPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [logout, navigate, showToast])
+  }, [logout, navigate, toast])
 
   useEffect(() => {
     let cancelled = false
@@ -91,7 +92,7 @@ export const ProjectsPage: React.FC = () => {
         if (cancelled) return
         if (err instanceof ApiError && err.status === 401) {
           logout()
-          showToast('Session expired — please sign in again')
+          toast('Session expired — please sign in again')
           navigate(ROUTES.LOGIN, { replace: true })
           return
         }
@@ -103,7 +104,7 @@ export const ProjectsPage: React.FC = () => {
     return () => {
       cancelled = true
     }
-  }, [logout, navigate, showToast])
+  }, [logout, navigate, toast])
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -115,10 +116,10 @@ export const ProjectsPage: React.FC = () => {
       setProjects((prev) => [created, ...prev])
       setNewName('')
       setCreateOpen(false)
-      showToast('Project created')
+      toast('Project created')
       navigate(ROUTES.PROJECT_DETAIL(created.id))
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create project')
+      toast(err instanceof Error ? err.message : 'Failed to create project')
     } finally {
       setCreating(false)
     }
@@ -134,9 +135,9 @@ export const ProjectsPage: React.FC = () => {
         prev.map((p) => (p.id === renameTarget.id ? { ...p, name: updated.name } : p))
       )
       setRenameTarget(null)
-      showToast('Project renamed')
+      toast('Project renamed')
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to rename project')
+      toast(err instanceof Error ? err.message : 'Failed to rename project')
     } finally {
       setRenaming(false)
     }
@@ -147,9 +148,9 @@ export const ProjectsPage: React.FC = () => {
     try {
       await api.deleteProject(project.id.toString())
       setProjects((prev) => prev.filter((p) => p.id !== project.id))
-      showToast('Project deleted')
+      toast('Project deleted')
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to delete project')
+      toast(err instanceof Error ? err.message : 'Failed to delete project')
     }
   }
 
@@ -164,9 +165,9 @@ export const ProjectsPage: React.FC = () => {
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
-      showToast('Download started')
+      toast('Download started')
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to download project')
+      toast(err instanceof Error ? err.message : 'Failed to download project')
     }
   }
 

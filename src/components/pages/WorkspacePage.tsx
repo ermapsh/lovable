@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useApp } from '../../../context/AppContext'
-import { isBackendProjectId } from '../../../lib/api'
+import { useApp } from '../../context/AppContext'
+import { isBackendProjectId } from '../../lib/api'
 import { ROUTES } from '../../routes'
-import { BackendWorkspace } from '../../../components/BackendWorkspace'
-import type { ChatMessage, ConsoleLogEntry, ViewportSize, WorkspaceTab } from '../../../types'
-import { applyPromptToFiles, makeId, nowTimestamp } from '../../../data/generator'
-import { ChatPanel } from '../../../components/ChatPanel'
-import { PreviewPanel } from '../../../components/PreviewPanel'
-import { CodeEditor } from '../../../components/CodeEditor'
-import { ExportModal, PublishModal } from '../../../components/Modals'
+import { BackendWorkspace } from '../BackendWorkspace'
+import type { ChatMessage, ConsoleLogEntry, ViewportSize, WorkspaceTab } from '../../types'
+import { applyPromptToFiles, makeId, nowTimestamp } from '../../data/generator'
+import { ChatPanel } from '../ChatPanel'
+import { PreviewPanel } from '../PreviewPanel'
+import { CodeEditor } from '../CodeEditor'
+import { ExportModal, PublishModal } from '../Modals'
 import {
   ChevronDownIcon,
   CodeIcon,
@@ -29,8 +29,8 @@ import {
   TabletIcon,
   TrashIcon,
   UndoIcon,
-} from '../../../components/Icons'
-import { Button } from '../../../components/ui/button'
+} from '../Icons'
+import { Button } from '../ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,10 +38,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../../../components/ui/dropdown-menu'
-import { Tooltip } from '../../../components/ui/tooltip'
-import { compileProjectToHtml, downloadTextFile } from '../../../utils/previewCompiler'
-import { cn } from '../../../lib/utils'
+} from '../ui/dropdown-menu'
+import { Tooltip } from '../ui/tooltip'
+import { compileProjectToHtml, downloadTextFile } from '../../utils/previewCompiler'
+import { cn } from '../../lib/utils'
+import { toast } from 'sonner'
 
 export const WorkspacePage: React.FC = () => {
   const { projectId, tab: routeTabParam } = useParams<{ projectId: string; tab?: string }>()
@@ -72,7 +73,6 @@ const LocalWorkspaceView: React.FC<{
     addFile,
     deleteFile,
     setSettingsOpen,
-    showToast,
   } = useApp()
 
   const project = projectId ? getProjectById(projectId) : undefined
@@ -118,7 +118,7 @@ const LocalWorkspaceView: React.FC<{
   const handleElementSelected = (selector: string) => {
     setSelectedElement(selector)
     setInspectMode(false)
-    showToast(`Selected ${selector}`)
+    toast(`Selected ${selector}`)
   }
 
   if (!project) {
@@ -186,14 +186,14 @@ const LocalWorkspaceView: React.FC<{
         messages: [...p.messages, assistantMsg],
         snapshots: snapId
           ? [
-              ...p.snapshots,
-              {
-                id: snapId,
-                label: prompt.slice(0, 42) + (prompt.length > 42 ? '…' : ''),
-                timestamp: doneAt,
-                files: result.files.map((f) => ({ ...f })),
-              },
-            ]
+            ...p.snapshots,
+            {
+              id: snapId,
+              label: prompt.slice(0, 42) + (prompt.length > 42 ? '…' : ''),
+              timestamp: doneAt,
+              files: result.files.map((f) => ({ ...f })),
+            },
+          ]
           : p.snapshots,
       }))
       setIsGenerating(false)
@@ -242,7 +242,7 @@ const LocalWorkspaceView: React.FC<{
                 onSelect={() => {
                   const html = compileProjectToHtml(project.files, { forExport: true })
                   downloadTextFile(`${slug}.html`, html, 'text/html;charset=utf-8')
-                  showToast(`Downloaded ${slug}.html`)
+                  toast(`Downloaded ${slug}.html`)
                 }}
               >
                 <DownloadIcon size={14} /> Download HTML
@@ -378,7 +378,7 @@ const LocalWorkspaceView: React.FC<{
             <Button
               variant="icon"
               className="hidden md:inline-flex"
-              onClick={() => showToast('Supabase integration can be wired in next!')}
+              onClick={() => toast('Supabase integration can be wired in next!')}
               aria-label="Database"
             >
               <DatabaseIcon size={14} />

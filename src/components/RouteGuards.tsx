@@ -2,7 +2,7 @@ import React from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { isAuthenticated } from '../lib/api'
-import { ROUTES } from '../app/routes'
+import { ROUTES } from '../routes'
 
 export interface AuthLocationState {
   from?: string

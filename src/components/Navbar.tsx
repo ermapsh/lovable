@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { ROUTES } from '../app/routes'
+import { ROUTES } from '../routes'
 import { LovableHeart, LogOutIcon, ProjectsIcon, SettingsIcon, UserIcon } from './Icons'
 import { Button } from './ui/button'
 import {
@@ -13,10 +13,11 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 import { cn } from '../lib/utils'
+import { toast } from 'sonner'
 
 export const Navbar: React.FC = () => {
   const navigate = useNavigate()
-  const { isAuth, authUser, settings, setSettingsOpen, logout, showToast } = useApp()
+  const { isAuth, authUser, settings, setSettingsOpen, logout } = useApp()
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -103,7 +104,7 @@ export const Navbar: React.FC = () => {
                 destructive
                 onSelect={() => {
                   logout()
-                  showToast('Signed out')
+                  toast('Signed out')
                   navigate(ROUTES.LOGIN)
                 }}
               >

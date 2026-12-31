@@ -32,7 +32,7 @@ import type {
   RuntimeError,
 } from '../lib/types'
 import type { ViewportSize, WorkspaceTab } from '../types'
-import { ROUTES } from '../app/routes'
+import { ROUTES } from '../routes'
 import { useStreamParser } from '../hooks/use-stream-parser'
 import { BackendFileTree } from './BackendFileTree'
 import { FileTypeIcon } from './FileTypeIcon'
@@ -65,6 +65,7 @@ import {
 } from './ui/dropdown-menu'
 import { Tooltip } from './ui/tooltip'
 import { cn } from '../lib/utils'
+import { toast } from 'sonner'
 
 interface UiChatMessage {
   id: string
@@ -93,7 +94,7 @@ export const BackendWorkspace: React.FC<{
 }> = ({ projectId, routeTab }) => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { logout, setSettingsOpen, showToast } = useApp()
+  const { logout, setSettingsOpen } = useApp()
 
   const [project, setProject] = useState<ProjectResponse | null>(null)
   const [messages, setMessages] = useState<UiChatMessage[]>([])
@@ -261,7 +262,7 @@ export const BackendWorkspace: React.FC<{
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         logout()
-        showToast('Session expired — please sign in again')
+        toast('Session expired — please sign in again')
         navigate(ROUTES.LOGIN, { replace: true })
         return
       }
@@ -269,7 +270,7 @@ export const BackendWorkspace: React.FC<{
     } finally {
       setLoading(false)
     }
-  }, [projectId, logout, navigate, showToast])
+  }, [projectId, logout, navigate, toast])
 
   useEffect(() => {
     let cancelled = false
@@ -295,7 +296,7 @@ export const BackendWorkspace: React.FC<{
         if (cancelled) return
         if (err instanceof ApiError && err.status === 401) {
           logout()
-          showToast('Session expired — please sign in again')
+          toast('Session expired — please sign in again')
           navigate(ROUTES.LOGIN, { replace: true })
           return
         }
@@ -332,7 +333,7 @@ export const BackendWorkspace: React.FC<{
     return () => {
       cancelled = true
     }
-  }, [projectId, logout, navigate, showToast])
+  }, [projectId, logout, navigate, toast])
 
   // Load selected file content when not already in live-updated map
   const liveFileContent = activeFilePath ? updatedFiles.get(activeFilePath) : undefined
@@ -405,7 +406,7 @@ export const BackendWorkspace: React.FC<{
           loadFiles()
         },
         (error) => {
-          showToast(error.message)
+          toast(error.message)
           setMessages((prev) =>
             prev.map((m) =>
               m.id === aiId
@@ -421,7 +422,7 @@ export const BackendWorkspace: React.FC<{
         }
       )
     },
-    [projectId, isStreaming, isViewer, loadFiles, showToast]
+    [projectId, isStreaming, isViewer, loadFiles, toast]
   )
 
   // Auto-send queued initial prompt passed from Home / Login / Signup
@@ -461,9 +462,9 @@ export const BackendWorkspace: React.FC<{
       const res = await api.deploy(projectId)
       setPreviewUrl(res.previewUrl)
       setRefreshKey((k) => k + 1)
-      showToast('Preview deployed!')
+      toast('Preview deployed!')
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Deployment failed')
+      toast(err instanceof Error ? err.message : 'Deployment failed')
     } finally {
       setIsDeploying(false)
     }
@@ -514,9 +515,9 @@ export const BackendWorkspace: React.FC<{
     try {
       const updated = await api.updateProject(projectId, next)
       setProject((prev) => (prev ? { ...prev, name: updated.name } : prev))
-      showToast(`Renamed to "${updated.name}"`)
+      toast(`Renamed to "${updated.name}"`)
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to rename project')
+      toast(err instanceof Error ? err.message : 'Failed to rename project')
     }
   }
 
@@ -531,9 +532,9 @@ export const BackendWorkspace: React.FC<{
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
-      showToast('Download started')
+      toast('Download started')
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to download ZIP')
+      toast(err instanceof Error ? err.message : 'Failed to download ZIP')
     }
   }
 
@@ -541,10 +542,10 @@ export const BackendWorkspace: React.FC<{
     if (!window.confirm('Delete this project permanently?')) return
     try {
       await api.deleteProject(projectId)
-      showToast('Project deleted')
+      toast('Project deleted')
       navigate(ROUTES.PROJECTS, { replace: true })
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to delete project')
+      toast(err instanceof Error ? err.message : 'Failed to delete project')
     }
   }
 
