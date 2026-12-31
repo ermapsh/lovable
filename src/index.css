@@ -1240,6 +1240,129 @@
   color: var(--ink-85);
 }
 
+.markdown-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.markdown-message > :first-child {
+  margin-top: 0;
+}
+
+.markdown-message > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-message p,
+.markdown-message ul,
+.markdown-message ol,
+.markdown-message blockquote,
+.markdown-message pre,
+.markdown-message table {
+  margin: 0.55em 0;
+}
+
+.markdown-message ul,
+.markdown-message ol {
+  padding-left: 1.35em;
+}
+
+.markdown-message ul {
+  list-style: disc;
+}
+
+.markdown-message ol {
+  list-style: decimal;
+}
+
+.markdown-message strong {
+  color: var(--ink);
+}
+
+.markdown-message a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-message blockquote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 0.75em;
+  color: var(--ink-55);
+}
+
+.markdown-message code {
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  padding: 0.15em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.markdown-message pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  padding: 0.8em;
+}
+
+.markdown-message pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-message table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown-message th,
+.markdown-message td {
+  border: 1px solid var(--border);
+  padding: 0.35em 0.55em;
+}
+
+.markdown-message th {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.markdown-message .hljs-comment,
+.markdown-message .hljs-quote {
+  color: var(--ink-55);
+  font-style: italic;
+}
+
+.markdown-message .hljs-keyword,
+.markdown-message .hljs-selector-tag,
+.markdown-message .hljs-literal,
+.markdown-message .hljs-type {
+  color: #c084fc;
+}
+
+.markdown-message .hljs-title,
+.markdown-message .hljs-section,
+.markdown-message .hljs-name {
+  color: #60a5fa;
+}
+
+.markdown-message .hljs-string,
+.markdown-message .hljs-regexp,
+.markdown-message .hljs-addition {
+  color: #4ade80;
+}
+
+.markdown-message .hljs-number,
+.markdown-message .hljs-symbol,
+.markdown-message .hljs-bullet,
+.markdown-message .hljs-variable {
+  color: #fbbf24;
+}
+
 .msg-assistant-header {
   display: flex;
   align-items: center;

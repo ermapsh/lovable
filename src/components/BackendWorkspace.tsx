@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import rehypeHighlight from 'rehype-highlight'
 import {
   AlertCircle,
   Database,
@@ -1081,8 +1084,13 @@ const BackendMessageBubble: React.FC<{
           )
         }
         return (
-          <div key={idx} className="whitespace-pre-wrap">
-            {ev.content}
+          <div key={idx} className="markdown-message">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeHighlight]}
+            >
+              {ev.content}
+            </ReactMarkdown>
           </div>
         )
       })}
